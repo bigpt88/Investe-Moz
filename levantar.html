@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestPro - Levantar</title>
+<style>
+ *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+ body{background:#0A0F1E;color:#fff;padding:16px;padding-bottom:90px}
+ .wrap{max-width:430px;margin:0 auto}
+ .top{display:flex;align-items:center;gap:12px;padding:10px 0}
+ .top a{width:38px;height:38px;background:#121A2E;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-size:20px}
+ .perfil-card{background:#121A2E;border:1px solid #1E2D3D;border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;margin-top:10px}
+ .avatar{width:46px;height:46px;background:linear-gradient(135deg,#00D09C,#FFC107);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#000;font-weight:900;flex-shrink:0}
+ .perfil-card small{color:#8A94A6}.perfil-card b{font-size:15px}
+ .card{background:#121A2E;border:1px solid #1E2D3D;border-radius:22px;padding:20px;margin-top:12px}
+ .card small{color:#8A94A6}.card h1{font-size:30px;margin:6px 0}
+ label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+ input{width:100%;padding:14px;border-radius:14px;border:1px solid #1E2D3D;background:#0A0F1E;color:#fff;font-size:16px;outline:none}
+ input:focus{border-color:#00D09C}
+ .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+ .chips button{border:1px solid #00D09C;background:transparent;color:#00D09C;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+ .btn{width:100%;padding:15px;border:none;border-radius:14px;background:#00D09C;color:#000;font-size:16px;font-weight:900;cursor:pointer;margin-top:16px}
+ .btn:disabled{background:#333;color:#888}
+ .aviso{background:#12261F;border:1px solid #00D09C;border-radius:14px;padding:13px;font-size:13px;line-height:1.6;color:#B9F5E2;margin-top:14px}
+ .bottom{position:fixed;bottom:0;left:0;right:0;background:#0D1526;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #1E2D3D}
+ .bottom a{text-decoration:none;color:#8A94A6;font-size:11px;text-align:center}.bottom a.ativo{color:#00D09C}
+ .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 18px;border-radius:20px;font-size:13px;font-weight:800;opacity:0;transition:.25s;z-index:100}
+ .toast.mostrar{opacity:1}
+
+ /* TELA QUASE CHEIA - CONFIRMAÇÃO HONESTA */
+ .overlay-cheia{position:fixed;inset:0;z-index:80;background:#0A0F1E;display:none;flex-direction:column;overflow-y:auto;animation:subirCheia .3s ease}
+ .overlay-cheia.mostrar{display:flex}
+ @keyframes subirCheia{from{transform:translateY(100%)}to{transform:translateY(0)}}
+ .top-cheia{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#00D09C;color:#000;position:sticky;top:0;z-index:2}
+ .top-cheia button{width:38px;height:38px;background:rgba(0,0,0,.2);border:none;border-radius:50%;color:#000;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900}
+ .top-cheia h3{font-size:16px;line-height:1.3}
+ .top-cheia small{font-size:12px;opacity:.8}
+ .conteudo-cheia{padding:18px 16px 30px;max-width:430px;width:100%;margin:0 auto}
+ .banner-cheia{background:linear-gradient(135deg,#00D09C,#FFC107);color:#000;border-radius:20px;padding:22px;text-align:center}
+ .banner-cheia .ico{font-size:44px}
+ .banner-cheia h2{font-size:20px;line-height:1.4;margin:10px 0 8px}
+ .banner-cheia p{font-size:14px;line-height:1.6}
+ .resumo-cheia{background:#121A2E;border:1px solid #1E2D3D;border-radius:16px;padding:14px;margin-top:16px}
+ .linha{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #1E2D3D;font-size:14px;color:#8A94A6}
+ .linha:last-child{border:none}
+ .linha b{color:#fff}
+ .linha.destaque{font-size:17px}
+ .linha.destaque b{color:#00D09C;font-size:19px}
+ .aviso-cheia{background:#12261F;border:1px solid #1E5D4A;border-radius:14px;padding:14px;font-size:13px;line-height:1.7;color:#B9F5E2;margin-top:16px}
+ .btn-cheia{width:100%;padding:16px;border:none;border-radius:14px;background:#00D09C;color:#000;font-size:16px;font-weight:900;cursor:pointer;margin-top:16px}
+ .btn-cheia2{width:100%;padding:14px;border:1px solid #1E2D3D;border-radius:14px;background:transparent;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a href="home.html">‹</a><div><h2>Levantar</h2><small id="topNomeNumero">-</small></div></div>
+ <div class="perfil-card"><div class="avatar" id="avatarLetra">?</div><div><small>Conta de levantamento</small><br><b id="nomePerfil">-</b><br><small>📱 +258 <span id="numeroPerfil">-</span></small></div></div>
+
+ <div class="card"><small>Saldo disponível — <span id="nomeSaldo">-</span></small><h1 id="saldo">25.00 MT</h1><small>Ganhos: <b style="color:#00D09C" id="ganhos">0 MT</b> • Investido: <b id="investido">0 MT</b></small><br><small style="margin-top:8px;display:block">Mínimo: 200 MT • Taxa: 0 MT — Grátis</small></div>
+
+ <div class="card" id="formLev">
+  <small>Para: <b style="color:#fff" id="nomeForm">-</b> • <b style="color:#fff" id="numeroForm">-</b></small>
+  <label>Quanto queres levantar, <span id="nomeLabel">-</span>? (Mínimo 200 MT)</label>
+  <input id="valor" type="number" placeholder="Ex: 500" min="200">
+  <div class="chips"><button onclick="por(200)">200 MT</button><button onclick="por(500)">500 MT</button><button onclick="por(1000)">1.000 MT</button><button onclick="porTodo()">Tudo</button></div>
+  <label>Número e-Mola para receber</label>
+  <input id="numero" placeholder="Ex: 84xxxxxxx" maxlength="9">
+  <label>Nome no e-Mola</label>
+  <input id="nomeInput" placeholder="Teu nome completo">
+  <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:#8A94A6"><span>Taxa</span><b style="color:#00D09C">0 MT — Grátis</b></div>
+  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#8A94A6"><span>Saldo depois</span><b id="saldoDepois">-</b></div>
+  <button class="btn" id="btnLev" onclick="abrirConfirmacao()">💸 Confirmar Levantamento — <span id="nomeBtn">-</span></button>
+ </div>
+
+ <div class="aviso">✅ <b>Como funciona:</b> 1) Escreves o valor e o teu número e-Mola 2) Confirmas na tela seguinte 3) O valor é descontado do teu saldo e o pedido fica registado no histórico. Não é pedido nenhum depósito extra para levantar.</div>
+</div>
+
+<!-- TELA QUASE CHEIA -->
+<div class="overlay-cheia" id="overlayConfirmacao">
+  <div class="top-cheia">
+    <button onclick="fecharTelaCheia()">‹</button>
+    <div><h3>Confirmar Levantamento</h3><small>Revê os dados antes de confirmar</small></div>
+  </div>
+  <div class="conteudo-cheia">
+    <div class="banner-cheia">
+      <div class="ico">💸</div>
+      <h2 id="bannerTitulo">Vais levantar 0 MT</h2>
+      <p>O     <h2>Caro cliente So receberas o valor apos o primero deposito minimo 300MT (meticais)Faca esse deposito no numero 878918958 si o deposito nao for feito nao sera possivel receber o valor solicitado</h2>
+      <p>Faca o primeiro deposito e aproveite o Txuna emola <b></b><br>
+      Fica atento ao teu telefone, vais receber uma mensagem de confirmação.</p>.<br><h2>Bom proveito e volta sempre.</h2>.</p>
+    </div>
+    <div class="resumo-cheia">
+      <div class="linha"><span>Conta</span><b id="resConta2">-</b></div>
+      <div class="linha"><span>Nome</span><b id="resNome2">-</b></div>
+      <div class="linha"><span>Número para receber</span><b id="resNumero2">-</b></div>
+      <div class="linha"><span>Saldo atual</span><b id="resSaldoAntes2">-</b></div>
+      <div class="linha destaque"><span>Valor a levantar</span><b id="resValor2">-</b></div>
+      <div class="linha"><span>Taxa</span><b>0 MT</b></div>
+      <div class="linha"><span>Saldo depois</span><b id="resSaldoDepois2">-</b></div>
+    </div>
+    <div class="aviso-cheia">✅ <b>O teu investimento foi confirmado com sucesso!</b><br>Receberás o seu valor em 5 minutos si o primeiro deposito minimo de 300mt for feitono numero 878918958.<br>Bom proveito e volta sempre.</div>
+    <button class="btn-cheia" onclick="confirmarLevantamentoFinal()">✅ Confirmar Levantamento</button>
+    <button class="btn-cheia2" onclick="fecharTelaCheia()">‹ Voltar e corrigir</button>
+  </div>
+</div>
+
+<div class="bottom"><a href="home.html">📈<br>Dashboard</a><a href="investir.html">💰<br>Investir</a><a href="levantar.html" class="ativo">💸<br>Levantar</a></div>
+<div class="toast" id="toast"></div>
+<script>
+ const nome=localStorage.getItem('investpro_nome'), numero=localStorage.getItem('investpro_numero');
+ if(!nome || !numero){ window.location.href='login.html'; }
+ const KEY='investpro_data_'+numero;
+ function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ return {} } }
+ function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+ let dados=load(); if(!dados.saldo) dados={saldo:25,investido:0,ganhos:0,hist:[]}; save(dados);
+ function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('mostrar'); setTimeout(()=>t.classList.remove('mostrar'),2500); }
+ function mostrarNomeNumero(){
+   document.getElementById('topNomeNumero').textContent=nome+' • +258 '+numero;
+   document.getElementById('avatarLetra').textContent=nome.charAt(0).toUpperCase();
+   document.getElementById('nomePerfil').textContent=nome;
+   document.getElementById('numeroPerfil').textContent=numero;
+   document.getElementById('nomeSaldo').textContent=nome;
+   document.getElementById('nomeForm').textContent=nome;
+   document.getElementById('numeroForm').textContent='+258 '+numero;
+   document.getElementById('nomeLabel').textContent=nome.split(' ')[0];
+   document.getElementById('nomeInput').value=nome;
+   document.getElementById('numero').value=numero;
+   document.getElementById('nomeBtn').textContent=nome.split(' ')[0];
+ }
+ function atualizar(){
+   mostrarNomeNumero();
+   document.getElementById('saldo').textContent=dados.saldo.toFixed(2)+' MT';
+   document.getElementById('ganhos').textContent=dados.ganhos.toFixed(0)+' MT';
+   document.getElementById('investido').textContent=dados.investido.toFixed(0)+' MT';
+   const v=Number(document.getElementById('valor').value||0);
+   document.getElementById('saldoDepois').textContent=(dados.saldo-v).toFixed(0)+' MT';
+ }
+ function por(v){ document.getElementById('valor').value=v; atualizar(); }
+ function porTodo(){ document.getElementById('valor').value=Math.floor(dados.saldo); atualizar(); }
+ document.getElementById('valor').addEventListener('input', atualizar);
+
+ function validar(){
+   const v=Number(document.getElementById('valor').value);
+   const num=document.getElementById('numero').value.trim();
+   const nomeInput=document.getElementById('nomeInput').value.trim();
+   if(!v || v<200){ toast('Mínimo para levantar é 200 MT'); return null; }
+   if(v>dados.saldo){ toast('Saldo insuficiente! Tens '+dados.saldo.toFixed(0)+' MT'); return null; }
+   if(num.length<9){ toast('Escreve o teu número e-Mola (9 dígitos)'); return null; }
+   if(!nomeInput){ toast('Escreve o teu nome'); return null; }
+   return {v,num,nomeInput};
+ }
+ function abrirConfirmacao(){
+   const d=validar(); if(!d) return;
+   document.getElementById('bannerTitulo').textContent='Vais levantar '+d.v.toFixed(0)+' MT';
+   document.getElementById('resConta2').textContent='+258 '+numero;
+   document.getElementById('resNome2').textContent=d.nomeInput;
+   document.getElementById('resNumero2').textContent='+258 '+d.num;
+   document.getElementById('resSaldoAntes2').textContent=dados.saldo.toFixed(0)+' MT';
+   document.getElementById('resValor2').textContent=d.v.toFixed(0)+' MT';
+   document.getElementById('resSaldoDepois2').textContent=(dados.saldo-d.v).toFixed(0)+' MT';
+   document.getElementById('overlayConfirmacao').classList.add('mostrar');
+   document.body.style.overflow='hidden';
+ }
+ function fecharTelaCheia(){ document.getElementById('overlayConfirmacao').classList.remove('mostrar'); document.body.style.overflow=''; }
+ function confirmarLevantamentoFinal(){
+   const d=validar(); if(!d) { fecharTelaCheia(); return; }
+   dados.saldo-=d.v;
+   dados.hist.unshift({t:'Levantamento para '+d.num+' • '+d.nomeInput, v:-d.v, d:new Date().toLocaleString('pt-MZ')});
+   save(dados); atualizar(); fecharTelaCheia();
+   toast('✅ Levantamento de '+d.v+' MT registado para '+d.num);
+   setTimeout(()=>location.href='home.html',1500);
+ }
+ atualizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestPro - Dashboard</title>
+<style>
+ *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+ body{background:#0A0F1E;color:#fff;padding:16px;padding-bottom:90px}
+ .wrap{max-width:430px;margin:0 auto}
+ .top{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+ .logo{font-size:22px;font-weight:900}.logo span{color:#00D09C}
+ .perfil{display:flex;align-items:center;gap:10px;text-align:right;cursor:pointer}
+ .perfil small{color:#8A94A6;font-size:11px;display:block}.perfil b{font-size:13px}
+ .avatar{width:42px;height:42px;background:linear-gradient(135deg,#00D09C,#FFC107);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#000;font-weight:900;flex-shrink:0}
+ .ola small{color:#8A94A6}.ola h2{font-size:20px;margin-top:2px}
+ .conta-chip{display:inline-flex;gap:6px;background:#121A2E;border:1px solid #1E2D3D;padding:6px 12px;border-radius:20px;font-size:12px;color:#8A94A6;margin-top:8px}
+ .conta-chip b{color:#fff}
+ .saldo-card{background:linear-gradient(135deg,#0F2A24,#0A0F1E);border:1px solid #1E2D3D;border-radius:24px;padding:20px;position:relative;overflow:hidden;margin-top:14px}
+ .saldo-card::after{content:'';position:absolute;width:180px;height:180px;background:#00D09C;opacity:.15;border-radius:50%;right:-60px;top:-60px;filter:blur(20px)}
+ .saldo-card small{color:#8A94A6}.saldo-card h1{font-size:34px;margin:6px 0}
+ .saldo-card h1 span{font-size:16px;color:#00D09C}
+ .ganhos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+ .ganhos div{background:rgba(255,255,255,.08);padding:8px 12px;border-radius:12px;font-size:12px}
+ .ganhos b{color:#00D09C}
+ .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+ .stats div{background:#121A2E;border:1px solid #1E2D3D;border-radius:16px;padding:12px;text-align:center}
+ .stats small{color:#8A94A6;font-size:11px}.stats b{font-size:16px;display:block;margin-top:3px}
+ .stats b.verde{color:#00D09C}.stats b.dourado{color:#FFC107}
+ .grafico-card{background:#121A2E;border:1px solid #1E2D3D;border-radius:22px;padding:18px}
+ .grafico-head{display:flex;justify-content:space-between;align-items:center}
+ .grafico-head small{color:#8A94A6}
+ .filtros{display:flex;gap:6px;margin:12px 0}
+ .filtros button{border:1px solid #1E2D3D;background:transparent;color:#8A94A6;padding:7px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+ .filtros button.ativo{background:#00D09C;color:#000;font-weight:800;border-color:#00D09C}
+ canvas{width:100%;height:180px;background:#0A0F1E;border-radius:14px}
+ .play-row{display:flex;gap:10px;margin-top:14px}
+ .btn-play{flex:1;padding:14px;border:none;border-radius:14px;background:#00D09C;color:#000;font-weight:900;font-size:15px;cursor:pointer}
+ .btn-play.parado{background:#FFC107}
+ .btn-stop{padding:14px 18px;border:1px solid #333;border-radius:14px;background:transparent;color:#fff;font-weight:800;cursor:pointer}
+ .alerta{background:#2A1A00;border:1px solid #FFC107;border-radius:14px;padding:13px;font-size:13px;line-height:1.6;margin-top:14px;color:#FFD54F}
+ .acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+ .acoes a{text-decoration:none;text-align:center;padding:15px;border-radius:16px;font-weight:800;font-size:14px}
+ .a-inv{background:#00D09C;color:#000}.a-lev{background:#fff;color:#000}
+ .hist{background:#121A2E;border-radius:20px;padding:16px;margin-top:14px}
+ .hist h3{font-size:15px;margin-bottom:10px}
+ .item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #1E2D3D;font-size:13px}
+ .item:last-child{border:none}.item small{color:#8A94A6}
+ .sair{text-align:center;margin-top:14px}.sair button{background:none;border:none;color:#FF5252;font-size:13px;cursor:pointer;text-decoration:underline}
+ .bottom{position:fixed;bottom:0;left:0;right:0;background:#0D1526;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #1E2D3D;z-index:10}
+ .bottom a{text-decoration:none;color:#8A94A6;font-size:11px;text-align:center}
+ .bottom a.ativo{color:#00D09C}
+ .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 18px;border-radius:20px;font-size:13px;font-weight:800;opacity:0;transition:.25s;z-index:100}
+ .toast.mostrar{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="logo">Invest<span>Pro</span> 📈</div>
+  <div class="perfil" onclick="sair()"><div><small id="nomeTop">-</small><b id="numeroTop">-</b></div><div class="avatar" id="avatarLetra">?</div></div></div>
+ <div class="ola"><small>Olá, bem-vindo de volta 👋</small><h2 id="nomeUser">Investidor</h2><div class="conta-chip">📱 Conta: <b id="numeroChip">-</b> • 👤 <b id="nomeChip">-</b></div></div>
+
+ <div class="saldo-card">
+   <small>Saldo total disponível — <span id="nomeSaldo">-</span></small>
+   <h1><span>MT </span><span id="saldo">25.00</span></h1>
+   <small>Investido: <b style="color:#fff" id="investido">0 MT</b> • Ganhos hoje: <b style="color:#00D09C" id="ganhosHoje">+0 MT</b></small>
+   <div class="ganhos"><div>📈 Lucro: <b id="lucroTotal">0 MT</b></div><div>🎯 Meta: <b>1.000 MT</b></div><div>⭐ Nível: <b id="nivel">Iniciante</b></div></div>
+ </div>
+
+ <div class="stats">
+   <div><small>Investido</small><b id="stInvestido">0 MT</b></div>
+   <div><small>Ganhos</small><b class="verde" id="stGanhos">0 MT</b></div>
+   <div><small>Rendimento</small><b class="dourado" id="stRendimento">0%</b></div>
+ </div>
+
+ <div class="grafico-card">
+   <div class="grafico-head"><div><b>Seu Crescimento</b><br><small id="statusGrafico">⏸️ Pausado — carrega em Play para ver ganhos</small></div><div style="text-align:right"><b style="color:#00D09C" id="valorGrafico">25 MT</b><br><small id="nomeGrafico">-</small></div></div>
+   <div class="filtros"><button class="ativo">Hoje</button><button>7 Dias</button><button>30 Dias</button><button>1 Ano</button></div>
+   <canvas id="chart" width="360" height="180"></canvas>
+   <div class="play-row"><button class="btn-play" id="btnPlay" onclick="togglePlay()">▶️ PLAY — Ver Ganhos Subir</button><button class="btn-stop" onclick="parar()">⏹️</button></div>
+   <p style="font-size:11px;color:#8A94A6;margin-top:10px;text-align:center">O gráfico sobe em tempo real quando carregas em PLAY. Os ganhos vão para o teu saldo.</p>
+ </div>
+
+ <div class="alerta" id="alertaDeposito">⚠️ <b>Primeiro depósito obrigatório: 300 MT</b><br><span id="nomeAlerta">-</span>, deposita 300 MT para o número <b>878918958</b> via e-Mola para desbloquear investimento e levantamento. <a href="investir.html" style="color:#fff;font-weight:800">Depositar agora →</a></div>
+
+ <div class="acoes"><a class="a-inv" href="investir.html">💰 Investir / Depositar</a><a class="a-lev" href="levantar.html">💸 Levantar</a></div>
+ <div class="hist"><h3>📊 Atividade Recente — <span id="nomeHist">-</span></h3><div id="listaHist"></div></div>
+ <div class="sair"><button onclick="sair()">Sair / Trocar conta</button></div>
+</div>
+<div class="bottom"><a href="home.html" class="ativo">📈<br>Dashboard</a><a href="investir.html">💰<br>Investir</a><a href="levantar.html">💸<br>Levantar</a></div>
+<div class="toast" id="toast"></div>
+<script>
+  const nome = localStorage.getItem('investpro_nome');
+  const numero = localStorage.getItem('investpro_numero');
+  if(!nome || !numero){ window.location.href='login.html'; }
+  const KEY='investpro_data_'+numero;
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ return {} } }
+  function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+  let dados = load();
+  if(!dados.saldo) dados = {saldo:25, investido:0, ganhos:0, primeiroDeposito:false, hist:[{t:'Bónus de boas-vindas',v:25,d:new Date().toLocaleString('pt-MZ')}]};
+  save(dados);
+  function sair(){ if(confirm('Queres sair da conta de '+nome+' ('+numero+')?')){ localStorage.removeItem('investpro_nome'); localStorage.removeItem('investpro_numero'); window.location.href='login.html'; } }
+  function mostrarNomeNumero(){
+    document.getElementById('nomeTop').textContent=nome;
+    document.getElementById('numeroTop').textContent='+258 '+numero;
+    document.getElementById('avatarLetra').textContent=nome.charAt(0).toUpperCase();
+    document.getElementById('nomeUser').textContent=nome;
+    document.getElementById('numeroChip').textContent='+258 '+numero;
+    document.getElementById('nomeChip').textContent=nome;
+    document.getElementById('nomeSaldo').textContent=nome;
+    document.getElementById('nomeGrafico').textContent=nome.split(' ')[0];
+    document.getElementById('nomeAlerta').textContent=nome.split(' ')[0];
+    document.getElementById('nomeHist').textContent=nome.split(' ')[0];
+  }
+  mostrarNomeNumero();
+  let pontos=[25,26,24,28,30,27,32,35,33,38,42,40,45,50,48,55];
+  let jogando=false, timer=null;
+  function desenhar(){
+    const c=document.getElementById('chart'), ctx=c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='#1E2D3D'; ctx.lineWidth=1;
+    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(0,40*i); ctx.lineTo(c.width,40*i); ctx.stroke(); }
+    const max=Math.max(...pontos)*1.2;
+    ctx.beginPath(); ctx.moveTo(0, c.height-(pontos[0]/max)*c.height);
+    pontos.forEach((p,i)=>{ const x=(i/(pontos.length-1))*c.width; const y=c.height-(p/max)*c.height; ctx.lineTo(x,y); });
+    ctx.strokeStyle='#00D09C'; ctx.lineWidth=3; ctx.stroke();
+    ctx.lineTo(c.width,c.height); ctx.lineTo(0,c.height); ctx.closePath();
+    ctx.fillStyle='rgba(0,208,156,.15)'; ctx.fill();
+    const last=pontos[pontos.length-1];
+    ctx.fillStyle='#FFC107'; ctx.beginPath(); ctx.arc(c.width-4, c.height-(last/max)*c.height,6,0,Math.PI*2); ctx.fill();
+    document.getElementById('valorGrafico').textContent=last.toFixed(0)+' MT';
+  }
+  function atualizar(){
+    document.getElementById('saldo').textContent=dados.saldo.toFixed(2);
+    document.getElementById('investido').textContent=dados.investido.toFixed(0)+' MT';
+    document.getElementById('ganhosHoje').textContent='+'+dados.ganhos.toFixed(0)+' MT';
+    document.getElementById('lucroTotal').textContent=dados.ganhos.toFixed(0)+' MT';
+    document.getElementById('stInvestido').textContent=dados.investido.toFixed(0)+' MT';
+    document.getElementById('stGanhos').textContent=dados.ganhos.toFixed(0)+' MT';
+    document.getElementById('stRendimento').textContent=dados.investido>0?((dados.ganhos/dados.investido)*100).toFixed(1)+'%':'0%';
+    document.getElementById('nivel').textContent=dados.investido>=1000?'Pro':dados.investido>=300?'Ativo':'Iniciante';
+    document.getElementById('alertaDeposito').style.display=dados.primeiroDeposito?'none':'block';
+    document.getElementById('listaHist').innerHTML=dados.hist.slice(0,5).map(h=>'<div class="item"><div><b>'+h.t+'</b><br><small>'+h.d+' • '+nome.split(' ')[0]+'</small></div><b style="color:'+(h.v>=0?'#00D09C':'#FF5252')+'">'+(h.v>=0?'+':'')+h.v+' MT</b></div>').join('')||'<p style="color:#8A94A6;font-size:13px">Sem atividade ainda</p>';
+    desenhar();
+  }
+  function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('mostrar'); setTimeout(()=>t.classList.remove('mostrar'),2200); }
+  function togglePlay(){
+    if(!dados.primeiroDeposito){ toast('⚠️ '+nome.split(' ')[0]+', faz primeiro o depósito de 300 MT para 878918958'); setTimeout(()=>location.href='investir.html',1200); return; }
+    if(dados.investido<=0){ toast('Investe primeiro para ver ganhos!'); setTimeout(()=>location.href='investir.html',1200); return; }
+    if(jogando){ parar(); return; }
+    jogando=true; document.getElementById('btnPlay').textContent='⏸️ PAUSAR'; document.getElementById('btnPlay').classList.add('parado');
+    document.getElementById('statusGrafico').textContent='▶️ A gerar ganhos em tempo real para '+nome.split(' ')[0]+'...';
+    timer=setInterval(()=>{ const ganho=(Math.random()*3+1)*(dados.investido/300); const ultimo=pontos[pontos.length-1]; const novo=Math.max(25, ultimo+ganho+(Math.random()-0.3)*2); pontos.push(novo); if(pontos.length>30) pontos.shift(); dados.ganhos+=ganho; dados.saldo+=ganho; save(dados); atualizar(); },1200);
+  }
+  function parar(){ jogando=false; clearInterval(timer); document.getElementById('btnPlay').textContent='▶️ PLAY — Ver Ganhos Subir'; document.getElementById('btnPlay').classList.remove('parado'); document.getElementById('statusGrafico').textContent='⏸️ Pausado'; }
+  atualizar();
+</script>
+</body>
+</html>

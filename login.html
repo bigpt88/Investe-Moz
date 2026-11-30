@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestPro - Entrar</title>
+<style>
+ *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+ body{min-height:100vh;background:#0A0F1E;color:#fff;display:flex;justify-content:center;padding:20px 16px 30px;position:relative;overflow-x:hidden}
+ body::before{content:'';position:fixed;width:300px;height:300px;background:#00D09C;opacity:.18;border-radius:50%;top:-100px;right:-100px;filter:blur(60px)}
+ body::after{content:'';position:fixed;width:250px;height:250px;background:#FFC107;opacity:.12;border-radius:50%;bottom:-80px;left:-80px;filter:blur(60px)}
+ .wrap{position:relative;z-index:1;width:100%;max-width:420px}
+ .logo{text-align:center;margin:26px 0 6px}
+ .logo .ico{width:72px;height:72px;background:linear-gradient(135deg,#00D09C,#FFC107);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;box-shadow:0 15px 35px rgba(0,208,156,.35)}
+ .logo h1{font-size:28px;font-weight:900}.logo h1 span{color:#00D09C}
+ .logo p{color:#8A94A6;font-size:13px;margin-top:6px;line-height:1.5}
+ .stats{display:flex;gap:10px;margin:18px 0}
+ .stats div{flex:1;background:#121A2E;border:1px solid #1E2D3D;border-radius:16px;padding:12px;text-align:center}
+ .stats b{display:block;font-size:16px;color:#00D09C}.stats small{color:#8A94A6;font-size:11px}
+ .card{background:#121A2E;border:1px solid #1E2D3D;border-radius:24px;padding:22px 20px}
+ .card h2{font-size:19px}.card p{font-size:13px;color:#8A94A6;margin:6px 0 16px;line-height:1.5}
+ label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px;color:#E0E0E0}
+ .input-box{display:flex;align-items:center;gap:10px;background:#0A0F1E;border:1px solid #1E2D3D;border-radius:14px;padding:4px 14px}
+ .input-box:focus-within{border-color:#00D09C}
+ .input-box span{font-size:20px}
+ .input-box input{flex:1;border:none;outline:none;background:transparent;color:#fff;padding:13px 2px;font-size:16px}
+ .input-box input::placeholder{color:#5A6577}
+ .prefixo{background:#1E2D3D;color:#00D09C;font-weight:800;font-size:14px;padding:8px 10px;border-radius:10px}
+ .erro{color:#FF5252;font-size:12px;min-height:16px;margin-top:8px}
+ .btn{width:100%;padding:15px;border:none;border-radius:14px;background:#00D09C;color:#000;font-size:16px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 8px 20px rgba(0,208,156,.3)}
+ .btn:active{transform:scale(.98)}
+ .btn:disabled{background:#333;color:#888;box-shadow:none}
+ .aviso{background:#1A2400;border:1px solid #2E3D00;border-radius:14px;padding:13px;font-size:12.5px;line-height:1.7;color:#C8E6A0;margin-top:16px}
+ .aviso b{color:#FFC107}
+ .footer{text-align:center;margin-top:16px;font-size:11px;color:#5A6577;line-height:1.6}
+ .footer a{color:#00D09C;text-decoration:none}
+ .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:12px 20px;border-radius:20px;font-size:13px;font-weight:800;opacity:0;transition:.25s;z-index:100;white-space:nowrap}
+ .toast.mostrar{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="logo"><div class="ico">📈</div><h1>Invest<span>Pro</span></h1><p>Investe, vê o gráfico subir e levanta os teus ganhos.<br>Bónus de boas-vindas: <b style="color:#FFC107">25 MT</b></p></div>
+ <div class="stats"><div><b>+2.400</b><small>Investidores</small></div><div><b>4.8 ⭐</b><small>Avaliação</small></div><div><b>24h</b><small>Pagamentos</small></div></div>
+ <div class="card">
+  <h2>👋 Bem-vindo!</h2><p>Escreve o teu nome e número de celular para entrar na tua conta.</p>
+  <label>Teu nome completo</label>
+  <div class="input-box"><span>👤</span><input id="nome" type="text" placeholder="Ex: João Matsinhe" autocomplete="name"></div>
+  <label>Número de celular</label>
+  <div class="input-box"><span class="prefixo">+258</span><span>📱</span><input id="numero" type="tel" inputmode="numeric" placeholder="84 123 4567" maxlength="13" autocomplete="tel"></div>
+  <div class="erro" id="erro"></div>
+  <button class="btn" id="btnEntrar" onclick="entrar()">🚀 Entrar • Ganhar 25 MT</button>
+ </div>
+ <div class="aviso">💡 <b>Primeiro depósito obrigatório:</b> Depois de entrares, tens que depositar <b>300 MT</b> para o número <b>878918958</b> via e-Mola para desbloquear investimento e levantamento.</div>
+ <div class="footer">Ao entrares, aceitas os <a href="#">Termos</a> e a <a href="#">Privacidade</a> da InvestPro.<br>© 2026 InvestPro • Moçambique</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  // SE JÁ ESTÁ LOGADO, VAI DIRETO PARA HOME.HTML
+  if(localStorage.getItem('investpro_nome') && localStorage.getItem('investpro_numero')){ window.location.href='home.html'; }
+  const inputNome=document.getElementById('nome'), inputNumero=document.getElementById('numero');
+  inputNumero.addEventListener('input', ()=>{
+    let v=inputNumero.value.replace(/\D/g,'').slice(0,9);
+    if(v.length>2 && v.length<=5) v=v.slice(0,2)+' '+v.slice(2);
+    else if(v.length>5) v=v.slice(0,2)+' '+v.slice(2,5)+' '+v.slice(5);
+    inputNumero.value=v;
+  });
+  function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('mostrar'); setTimeout(()=>t.classList.remove('mostrar'),2200); }
+  function entrar(){
+    const nome=inputNome.value.trim();
+    let numero=inputNumero.value.replace(/\D/g,'');
+    const erro=document.getElementById('erro'), btn=document.getElementById('btnEntrar');
+    if(nome.length<3){ erro.textContent='Escreve o teu nome completo (mínimo 3 letras).'; return; }
+    if(numero.length!==9){ erro.textContent='Escreve um número de celular válido com 9 dígitos. Ex: 841234567'; return; }
+    if(!['82','83','84','85','86','87'].includes(numero.slice(0,2))){ erro.textContent='Número inválido. Deve começar com 82, 83, 84, 85, 86 ou 87.'; return; }
+    erro.textContent=''; btn.disabled=true; btn.textContent='A entrar... ⏳';
+    localStorage.setItem('investpro_nome', nome);
+    localStorage.setItem('investpro_numero', numero);
+    const KEY='investpro_data_'+numero;
+    let dados; try{ dados=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ dados={}; }
+    if(!dados.saldo){
+      dados={saldo:25, investido:0, ganhos:0, primeiroDeposito:false, hist:[{t:'Bónus de boas-vindas', v:25, d:new Date().toLocaleString('pt-MZ')}]};
+      localStorage.setItem(KEY, JSON.stringify(dados));
+    }
+    toast('Bem-vindo, '+nome.split(' ')[0]+'! 🎉 Ganhaste 25 MT');
+    // AQUI VAI PARA HOME.HTML
+    setTimeout(()=>{ window.location.href='home.html'; },1200);
+  }
+  document.addEventListener('keydown', e=>{ if(e.key==='Enter') entrar(); });
+</script>
+</body>
+</html>
